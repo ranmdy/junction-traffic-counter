@@ -1,0 +1,11 @@
+    0.0 s done, 0 tracks so far
+   10.0 s done, 55 tracks so far
+   20.0 s done, 88 tracks so far
+   30.0 s done, 111 tracks so far
+   40.0 s done, 149 tracks so far
+   50.1 s done, 219 tracks so far
+   60.1 s done, 253 tracks so far
+line crossings by class: {'car': 32, 'bicycle': 2, 'pedestrian': 1, 'bus': 2}
+completed movements: 21 | exits inferred: 0 | tracks: 118 | joined by stitching: 49
+outputs in /Users/reinhardadaramody/engineering machine learning/08-junction-counter/outputs/exp_yolo26m
+finished

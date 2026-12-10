@@ -1,0 +1,7 @@
+bin_start,line,direction,car,bus,truck,motorbike,bicycle,pedestrian,total_vehicles
+0 min,left_sidewalk,towards camera,0,0,0,0,1,0,1
+0 min,pie_ix_north,out of junction (NB),9,1,0,0,0,0,10
+0 min,pie_ix_south,into junction (NB),6,1,0,0,0,0,7
+0 min,pie_ix_south,out of junction (SB),1,0,0,0,0,0,1
+0 min,sherbrooke_west,into junction (EB),17,0,0,0,0,0,17
+0 min,sherbrooke_west,out of junction (WB),2,0,0,0,1,1,3

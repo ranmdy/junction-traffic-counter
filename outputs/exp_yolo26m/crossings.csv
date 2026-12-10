@@ -1,0 +1,38 @@
+track_id,class,line,direction,time_s,clock,frame
+7,car,sherbrooke_west,into junction (EB),0.57,2017-07-09 14:19:01.570000,17
+67,car,pie_ix_south,out of junction (SB),4.04,2017-07-09 14:19:05.040000,121
+46,bicycle,sherbrooke_west,out of junction (WB),4.57,2017-07-09 14:19:05.570000,137
+63,car,sherbrooke_west,into junction (EB),6.47,2017-07-09 14:19:07.470000,194
+3,car,pie_ix_north,out of junction (NB),24.42,2017-07-09 14:19:25.420000,732
+11,car,sherbrooke_west,out of junction (WB),25.79,2017-07-09 14:19:26.790000,773
+553,car,pie_ix_north,out of junction (NB),28.96,2017-07-09 14:19:29.960000,868
+697,car,sherbrooke_west,into junction (EB),36.3,2017-07-09 14:19:37.300000,1088
+5,car,pie_ix_south,into junction (NB),37.27,2017-07-09 14:19:38.270000,1117
+704,car,sherbrooke_west,into junction (EB),37.37,2017-07-09 14:19:38.370000,1120
+233,car,pie_ix_south,into junction (NB),37.5,2017-07-09 14:19:38.500000,1124
+710,car,sherbrooke_west,into junction (EB),38.14,2017-07-09 14:19:39.140000,1143
+5,car,pie_ix_north,out of junction (NB),39.31,2017-07-09 14:19:40.310000,1178
+631,car,pie_ix_south,into junction (NB),39.44,2017-07-09 14:19:40.440000,1182
+712,car,pie_ix_south,into junction (NB),39.91,2017-07-09 14:19:40.910000,1196
+233,car,pie_ix_north,out of junction (NB),40.14,2017-07-09 14:19:41.140000,1203
+631,car,pie_ix_north,out of junction (NB),41.48,2017-07-09 14:19:42.480000,1243
+800,car,sherbrooke_west,into junction (EB),41.64,2017-07-09 14:19:42.640000,1248
+312,car,pie_ix_south,into junction (NB),42.01,2017-07-09 14:19:43.010000,1259
+697,car,pie_ix_north,out of junction (NB),42.41,2017-07-09 14:19:43.410000,1271
+876,car,sherbrooke_west,into junction (EB),43.28,2017-07-09 14:19:44.280000,1297
+312,car,pie_ix_north,out of junction (NB),44.14,2017-07-09 14:19:45.140000,1323
+671,bicycle,left_sidewalk,towards camera,44.54,2017-07-09 14:19:45.540000,1335
+763,car,pie_ix_south,into junction (NB),44.74,2017-07-09 14:19:45.740000,1341
+955,car,sherbrooke_west,into junction (EB),44.78,2017-07-09 14:19:45.780000,1342
+710,car,pie_ix_north,out of junction (NB),45.05,2017-07-09 14:19:46.050000,1350
+799,pedestrian,sherbrooke_west,out of junction (WB),45.31,2017-07-09 14:19:46.310000,1358
+959,car,sherbrooke_west,into junction (EB),45.58,2017-07-09 14:19:46.580000,1366
+300,bus,pie_ix_south,into junction (NB),45.85,2017-07-09 14:19:46.850000,1374
+763,car,pie_ix_north,out of junction (NB),46.95,2017-07-09 14:19:47.950000,1407
+1008,car,sherbrooke_west,into junction (EB),47.55,2017-07-09 14:19:48.550000,1425
+300,bus,pie_ix_north,out of junction (NB),49.82,2017-07-09 14:19:50.820000,1493
+1112,car,sherbrooke_west,into junction (EB),53.55,2017-07-09 14:19:54.550000,1605
+1114,car,sherbrooke_west,into junction (EB),54.45,2017-07-09 14:19:55.450000,1632
+1115,car,sherbrooke_west,into junction (EB),54.66,2017-07-09 14:19:55.660000,1638
+1178,car,sherbrooke_west,into junction (EB),57.86,2017-07-09 14:19:58.860000,1734
+1153,car,sherbrooke_west,into junction (EB),59.39,2017-07-09 14:20:00.390000,1780

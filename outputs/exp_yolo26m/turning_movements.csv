@@ -1,0 +1,7 @@
+approach,class,left,through,right,U,total
+E,bicycle,0,1,0,0,1
+S,car,0,5,0,1,6
+S,bus,0,1,0,0,1
+S,bicycle,0,0,1,0,1
+W,car,4,0,4,0,8
+W,bus,0,0,1,0,1

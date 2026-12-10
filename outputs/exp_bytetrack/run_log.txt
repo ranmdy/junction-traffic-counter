@@ -1,0 +1,10 @@
+    0.0 s done, 0 tracks so far
+   10.0 s done, 61 tracks so far
+   20.0 s done, 103 tracks so far
+   30.0 s done, 139 tracks so far
+   40.0 s done, 179 tracks so far
+   50.1 s done, 251 tracks so far
+   60.1 s done, 287 tracks so far
+line crossings by class: {'car': 32, 'bicycle': 2, 'pedestrian': 9, 'bus': 2}
+tracks kept: 205 of 290
+outputs in /Users/reinhardadaramody/engineering machine learning/08-junction-counter/outputs

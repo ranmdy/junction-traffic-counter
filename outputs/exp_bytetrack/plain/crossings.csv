@@ -1,0 +1,38 @@
+track_id,class,line,direction,time_s,clock,frame
+6,car,sherbrooke_west,into junction (EB),0.6,,18
+128,car,pie_ix_south,out of junction (SB),4.04,,121
+58,bicycle,sherbrooke_west,out of junction (WB),4.61,,138
+273,car,sherbrooke_west,into junction (EB),6.57,,197
+177,car,pie_ix_north,out of junction (NB),24.42,,732
+542,car,sherbrooke_west,out of junction (WB),25.79,,773
+755,car,pie_ix_north,out of junction (NB),28.96,,868
+960,car,sherbrooke_west,into junction (EB),36.3,,1088
+7,car,pie_ix_south,into junction (NB),37.27,,1117
+966,car,sherbrooke_west,into junction (EB),37.37,,1120
+261,car,pie_ix_south,into junction (NB),37.5,,1124
+986,car,sherbrooke_west,into junction (EB),38.14,,1143
+7,car,pie_ix_north,out of junction (NB),39.31,,1178
+931,car,pie_ix_south,into junction (NB),39.44,,1182
+989,car,pie_ix_south,into junction (NB),39.91,,1196
+261,car,pie_ix_north,out of junction (NB),40.17,,1204
+931,car,pie_ix_north,out of junction (NB),41.48,,1243
+1099,car,sherbrooke_west,into junction (EB),41.67,,1249
+944,car,pie_ix_south,into junction (NB),42.01,,1259
+1060,car,pie_ix_north,out of junction (NB),42.41,,1271
+1168,car,sherbrooke_west,into junction (EB),43.28,,1297
+944,car,pie_ix_north,out of junction (NB),44.14,,1323
+1198,pedestrian,sherbrooke_west,out of junction (WB),44.51,,1334
+1004,bicycle,left_sidewalk,towards camera,44.54,,1335
+1121,car,pie_ix_south,into junction (NB),44.71,,1340
+1235,car,sherbrooke_west,into junction (EB),44.78,,1342
+1191,car,pie_ix_north,out of junction (NB),45.05,,1350
+362,bus,pie_ix_south,into junction (NB),46.01,,1379
+1121,car,pie_ix_north,out of junction (NB),46.95,,1407
+1339,car,sherbrooke_west,into junction (EB),47.55,,1425
+1371,car,sherbrooke_west,out of junction (WB),49.02,,1469
+362,bus,pie_ix_north,out of junction (NB),49.82,,1493
+1416,car,sherbrooke_west,into junction (EB),53.55,,1605
+1419,car,sherbrooke_west,into junction (EB),54.45,,1632
+1422,car,sherbrooke_west,into junction (EB),54.66,,1638
+1449,car,sherbrooke_west,into junction (EB),57.86,,1734
+1498,car,sherbrooke_west,into junction (EB),59.33,,1778

@@ -1,0 +1,22 @@
+level,item,manual,tool,error,pct_error
+class,car,24,15,-9,-38
+class,bus,2,2,0,0
+class,bicycle,1,1,0,0
+class,all,27,18,-9,-33
+class,car+truck,24,15,-9,-38
+movement,N->W,0,1,1,n/a
+movement,S->E,1,1,0,0
+movement,S->N,8,7,-1,-12
+movement,S->S,0,1,1,n/a
+movement,W->N,2,2,0,0
+movement,W->S,15,6,-9,-60
+movement,W->W,1,0,-1,-100
+movement,sum_abs_error,27,18,13,48
+pedestrian,track_ids_in_window,,35,,
+line,pie_ix_north out of junction (NB) car,9,9,0,0
+line,pie_ix_north out of junction (NB) bus,1,1,0,0
+line,pie_ix_south into junction (NB) car,7,7,0,0
+line,pie_ix_south into junction (NB) bus,1,1,0,0
+line,sherbrooke_west into junction (EB) car,15,14,-1,-7
+line,sherbrooke_west into junction (EB) bus,1,0,-1,-100
+line,sherbrooke_west out of junction (WB) car,0,2,2,n/a

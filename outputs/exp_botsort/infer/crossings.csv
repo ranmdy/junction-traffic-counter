@@ -1,0 +1,44 @@
+track_id,class,line,direction,time_s,clock,frame
+6,car,sherbrooke_west,into junction (EB),0.6,,18
+51,car,pie_ix_south,out of junction (SB),4.04,,121
+28,bicycle,sherbrooke_west,out of junction (WB),4.57,,137
+92,pedestrian,sherbrooke_west,into junction (EB),12.45,,373
+33,car,pie_ix_north,out of junction (NB),24.42,,732
+208,car,sherbrooke_west,out of junction (WB),25.79,,773
+207,car,pie_ix_north,out of junction (NB),28.96,,868
+324,car,sherbrooke_west,into junction (EB),36.3,,1088
+2,car,pie_ix_south,into junction (NB),37.27,,1117
+338,car,sherbrooke_west,into junction (EB),37.37,,1120
+5,car,pie_ix_south,into junction (NB),37.5,,1124
+343,car,sherbrooke_west,into junction (EB),38.14,,1143
+2,car,pie_ix_north,out of junction (NB),39.31,,1178
+275,car,pie_ix_south,into junction (NB),39.44,,1182
+359,car,sherbrooke_west,into junction (EB),39.61,,1187
+7,car,pie_ix_south,into junction (NB),39.77,,1192
+5,car,pie_ix_north,out of junction (NB),40.17,,1204
+379,car,sherbrooke_west,into junction (EB),40.24,,1206
+275,car,pie_ix_north,out of junction (NB),41.48,,1243
+412,car,sherbrooke_west,into junction (EB),41.67,,1249
+311,car,pie_ix_south,into junction (NB),42.01,,1259
+361,car,pie_ix_north,out of junction (NB),42.41,,1271
+438,car,sherbrooke_west,into junction (EB),42.68,,1279
+461,car,sherbrooke_west,into junction (EB),43.28,,1297
+372,car,pie_ix_south,into junction (NB),43.51,,1304
+311,car,pie_ix_north,out of junction (NB),44.14,,1323
+373,pedestrian,sherbrooke_west,out of junction (WB),44.51,,1334
+307,bicycle,left_sidewalk,towards camera,44.54,,1335
+430,car,pie_ix_south,into junction (NB),44.71,,1340
+515,car,sherbrooke_west,into junction (EB),44.78,,1342
+372,car,pie_ix_north,out of junction (NB),45.05,,1350
+485,pedestrian,sherbrooke_west,out of junction (WB),45.51,,1364
+517,car,sherbrooke_west,into junction (EB),45.51,,1364
+99,bus,pie_ix_south,into junction (NB),46.01,,1379
+430,car,pie_ix_north,out of junction (NB),46.95,,1407
+566,car,sherbrooke_west,into junction (EB),47.55,,1425
+99,bus,pie_ix_north,out of junction (NB),48.72,,1460
+585,car,sherbrooke_west,out of junction (WB),49.02,,1469
+622,car,sherbrooke_west,into junction (EB),53.55,,1605
+625,car,sherbrooke_west,into junction (EB),54.45,,1632
+628,car,sherbrooke_west,into junction (EB),54.66,,1638
+663,car,sherbrooke_west,into junction (EB),57.86,,1734
+649,car,sherbrooke_west,into junction (EB),59.33,,1778

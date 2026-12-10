@@ -4,10 +4,10 @@
 Set up a uv venv on Python 3.12 (system python3 is 3.14, and I didn't want to bet on torch wheels for it) and ran `uv pip install ultralytics lap`. It hadn't finished after 10 minutes. Probably the torch download, and a few other projects were installing packages on this machine at the same time. That background job got killed when my session ended, so the next day I just reran the same uv command and it finished in a few minutes. FIXED 2026-12-10: ultralytics 8.4.232, torch 2.15.0, MPS available on the M5. YOLO26 exists in this version. `yolo26n.pt`, `yolo26s.pt` and `yolo26m.pt` all downloaded from the ultralytics assets release v8.4.0 and loaded with the 80 COCO classes, so I didn't need to fall back to an older YOLO.
 
 2026-12-09 — disk nearly full
-`df` shows 93% used, about 34 GB free. That's fine for one 82 MB clip and the nano/small weights, but I shouldn't keep a lot of annotated video renders around. Big files stay in data/raw and outputs/, and both are left out of anything that gets committed.
+`df` shows 93% used, about 34 GB free. That's fine for one 82 MB clip and the nano/small weights, but I shouldn't keep a lot of annotated video renders around. Weights and annotated video stay out of git. (Update 2026-12-10: the clip itself did end up committed, about 78 MB, because I wanted the repo to run as cloned. The renders are still ignored.)
 
 2026-12-09 — footage only 60 s long
-The open-licence clip I'm using (Pie-IX / Sherbrooke, Montreal, see data/SOURCE.md) runs only 60.6 s. A 15-minute bin sheet will have a single partial bin. The binning code still needs to be written for real-length footage. The tool needs a longer recording of the user's own to show more than one bin. OPEN.
+The open-licence clip I'm using (Pie-IX / Sherbrooke, Montreal, see data/SOURCE.md) runs only 60.6 s. A 15-minute bin sheet will have a single partial bin. The binning is written and aligned to clock time, so it will work on real-length footage, but on this clip it can only ever show one partial bin (14:15-14:30). Showing more than one bin needs a longer recording. OPEN.
 
 2026-12-09 — camera view only shows part of the junction
 Looking at the frames, the camera is at street level on one corner. It sees the far approach and the cross traffic well, but the near legs are mostly off-screen. Turning movements can only be worked out for the approaches that are actually visible, so the zones have to be drawn to match. Noting it now so I don't claim a full four-leg TMC later.
@@ -38,7 +38,7 @@ First validation against my hand count for 20-60.6 s: the tool got 13 completed 
 What I tried:
 - stitching fragments in counting.py (end of one track predicts the start of the next within 2 s, same class group): completed movements 13 -> 18, W->S 4 -> 6, and it also stitched the cyclist back together (4 IDs -> 1)
 - extrapolating the exit for tracks lost mid-junction (`--infer-exit`): W->S 6 -> 7. Only one more, because most fragments die too far from the S leg. I kept it as an option, off by default, since inferring exits for every W fragment would overcount.
-- BoT-SORT with ReID and a 90-frame buffer: see the next entry.
+- BoT-SORT with ReID and a 90-frame buffer: see the BoT-SORT entry further down.
 I decided NOT to keep stretching the S zone towards the dropped tracks. The zones came from the first trajectory plot, before I hand counted, and fitting them to the hand count would make the validation meaningless. OPEN: this is the main failure case and it's written up in the README.
 
 2026-12-10 — my own hand count was wrong on one line
@@ -46,3 +46,15 @@ The tool kept reporting a westbound crossing out over the Sherbrooke line at 25.
 
 2026-12-10 — articulated bus entering at the frame edge never crosses the count line
 The second articulated bus (W->S at ~52-58 s) gets tracked and classed as a bus, but it never shows up as a crossing of the Sherbrooke west line. Its box first appears clipped by the right edge of the frame, and an 18 m bus box is so long that the bottom-centre point starts out already past x=1640. So it never crosses. Same risk for any long vehicle entering near a line drawn close to the frame edge. OPEN: easy fixes would be a line further from the edge, or the leading edge of the box instead of the centre for vehicles. I haven't changed it because the line is part of what I'm validating.
+
+2026-12-10 — BoT-SORT with ReID didn't fix the far-side right turns either
+I hoped ReID and a 90-frame buffer (src/trackers/botsort_junction.yaml) would hold the W->S cars through the occlusion. They didn't. Plain BoT-SORT completed the same 13 of 27 movements as plain ByteTrack, and with stitching 17 against ByteTrack's 18. It did get the Sherbrooke EB line closer (15-16 against 15 by hand, ByteTrack 14). Kept ByteTrack for the final run. OPEN as a failure case, not a bug.
+
+2026-12-10 — YOLO26m was worse than YOLO26s, not better
+I ran the medium model in case the small one was missing the half-hidden cars. With ByteTrack and stitching it completed 16 of 27 against 18, found 4 of the 15 W->S right turns against 6, and the Sherbrooke EB line came out at 13 against 14. (I ran it at the same time as another pass, so I don't have a clean timing for it.) So the detector isn't the bottleneck here, tracking through occlusion is. Staying on yolo26s.
+
+2026-12-10 — stitching joined the wrong pieces at least once
+In the final run, track 989 (stitched from 989, 1126 and 1271) comes out as an S->S U-turn, which nobody did. It looks like an S->N car whose exit piece got lost, with a different fragment attached instead. So stitching isn't free: it gains five completed movements in the window but adds at least one false one. OPEN. A tighter radius or a heading check would probably stop this one, but I'm not tuning it on the same 41 s I validate on.
+
+2026-12-10 — the yolo26m and final runs overlapped on the GPU
+I started the final annotated run while the yolo26m experiment was still going. Both finished fine, but the final run took 526 s of wall time, which isn't a fair number for the README. FIXED: reran the final command on its own just for the timing.
