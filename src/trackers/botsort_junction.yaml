@@ -1,0 +1,15 @@
+# BoT-SORT for the Pie-IX clip. Changes from the ultralytics defaults:
+# track_buffer 30 -> 90 because far-side cars vanish behind near-side cars for 1-2 s,
+# and ReID on so a car that reappears is matched on looks as well as position.
+tracker_type: botsort
+track_high_thresh: 0.25
+track_low_thresh: 0.1
+new_track_thresh: 0.25
+track_buffer: 90
+match_thresh: 0.8
+fuse_score: True
+gmc_method: sparseOptFlow
+proximity_thresh: 0.5
+appearance_thresh: 0.8
+with_reid: True
+model: auto

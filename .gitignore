@@ -10,3 +10,6 @@ dist/
 target/
 runs/
 *.pt
+weights/
+outputs/*.mp4
+outputs/*.avi

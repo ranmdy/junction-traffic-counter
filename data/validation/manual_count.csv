@@ -1,0 +1,28 @@
+id,class,entry,exit,t_exit_s,confidence,note
+1,car,W,N,25.1,high,blue minivan - first in the W queue behind the cones - left turn
+2,car,W,W,27.8,high,red hatchback - second in W queue - creeps forward then U-turns back out W
+3,car,W,N,29.6,high,silver minivan - third in W queue - left turn
+4,car,S,N,39.7,high,beige sedan - first off the S queue when it goes green
+5,car,S,N,40.6,high,dark grey SUV
+6,car,W,S,40.5,high,white SUV - first of the W right-turn stream along the far side
+7,car,W,S,41.0,high,white station wagon
+8,car,W,S,41.5,high,white hatchback with car-share logo
+9,car,S,N,41.9,high,blue sedan
+10,car,W,S,42.0,medium,white sedan
+11,car,W,S,42.5,medium,second white sedan right behind it
+12,car,S,N,42.8,high,silver sedan
+13,car,S,N,44.4,high,silver/tan small SUV
+14,car,W,S,44.5,medium,dark SUV - partly hidden behind the S->N cars
+15,car,S,N,45.5,high,dark grey sedan
+16,car,W,S,46.5,low,black sedan - hard to separate from #17 in the far band
+17,car,S,N,47.3,high,silver compact MPV
+18,car,W,S,47.5,medium,light grey minivan
+19,bicycle,S,E,48.3,high,cyclist who waited at the bus-stop corner from ~31 s then rode past the camera on the left
+20,car,W,S,48.0,low,second black sedan
+21,car,W,S,51.0,medium,tan sedan - passes behind the bus
+22,car,W,S,52.0,low,dark car - mostly hidden by the articulated bus
+23,bus,S,N,52.5,high,139 Pie-IX articulated bus - tail clears the frame about 52.5 s
+24,car,W,S,55.0,high,small blue hatchback
+25,bus,W,S,57.5,high,second articulated bus turning right along the far side
+26,car,W,S,58.5,high,white hatchback
+27,car,W,S,59.0,high,white sedan behind it

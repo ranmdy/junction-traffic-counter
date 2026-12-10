@@ -1,0 +1,143 @@
+{
+ "_note": "Zones drawn on the frame at 20 s (data/reference_frame.jpg), coordinates as fractions of 1920x1080. Compass names are my reading of the camera position, see README.",
+ "legs": {
+  "S": [
+   [
+    0.1562,
+    0.5324
+   ],
+   [
+    0.4062,
+    0.5278
+   ],
+   [
+    0.4062,
+    0.6019
+   ],
+   [
+    0.1562,
+    0.6204
+   ]
+  ],
+  "W": [
+   [
+    0.599,
+    0.4907
+   ],
+   [
+    1.0,
+    0.4769
+   ],
+   [
+    1.0,
+    0.6019
+   ],
+   [
+    0.599,
+    0.5667
+   ]
+  ],
+  "N": [
+   [
+    0.7552,
+    0.6667
+   ],
+   [
+    1.0,
+    0.6389
+   ],
+   [
+    1.0,
+    1.0
+   ],
+   [
+    0.651,
+    1.0
+   ]
+  ],
+  "E": [
+   [
+    0.0,
+    0.5926
+   ],
+   [
+    0.1198,
+    0.5556
+   ],
+   [
+    0.1719,
+    1.0
+   ],
+   [
+    0.0,
+    1.0
+   ]
+  ]
+ },
+ "leg_order": [
+  "N",
+  "E",
+  "S",
+  "W"
+ ],
+ "lines": {
+  "pie_ix_south": [
+   [
+    0.1667,
+    0.6389
+   ],
+   [
+    0.4167,
+    0.5556
+   ]
+  ],
+  "pie_ix_north": [
+   [
+    0.651,
+    1.0
+   ],
+   [
+    0.8125,
+    0.6481
+   ]
+  ],
+  "sherbrooke_west": [
+   [
+    0.8542,
+    0.4815
+   ],
+   [
+    0.8542,
+    0.6481
+   ]
+  ],
+  "left_sidewalk": [
+   [
+    0.0,
+    0.662
+   ],
+   [
+    0.1719,
+    0.6435
+   ]
+  ]
+ },
+ "line_directions": {
+  "pie_ix_south": {
+   "positive": "into junction (NB)",
+   "negative": "out of junction (SB)"
+  },
+  "pie_ix_north": {
+   "positive": "out of junction (NB)",
+   "negative": "into junction (SB)"
+  },
+  "sherbrooke_west": {
+   "positive": "into junction (EB)",
+   "negative": "out of junction (WB)"
+  },
+  "left_sidewalk": {
+   "positive": "towards camera",
+   "negative": "away from camera"
+  }
+ }
+}
