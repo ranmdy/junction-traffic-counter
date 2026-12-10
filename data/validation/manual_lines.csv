@@ -1,0 +1,8 @@
+line,direction,class,count,note
+pie_ix_north,out of junction (NB),car,9,7 straight through from S plus the 2 left-turning minivans from W
+pie_ix_north,out of junction (NB),bus,1,139 Pie-IX
+pie_ix_south,into junction (NB),car,7,the S platoon released at about 36 s
+pie_ix_south,into junction (NB),bus,1,139 Pie-IX
+sherbrooke_west,into junction (EB),car,15,the 14 right-turners plus the grey sedan at ~57.5 s that hasn't finished its turn when the clip ends. The 3 queued W vehicles crossed before 20 s
+sherbrooke_west,into junction (EB),bus,1,second articulated bus
+sherbrooke_west,out of junction (WB),car,1,the U-turning red car - it crossed inbound before 20 s so inside the window it only goes back out

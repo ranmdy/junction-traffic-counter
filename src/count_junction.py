@@ -1,27 +1,26 @@
 """Count vehicles and pedestrians at a junction from video.
 
 YOLO26 detection + ByteTrack/BoT-SORT through Ultralytics. Each track's
-bottom-centre point is followed through the leg zones and across the count
-lines in zones.json, which gives line crossings by direction and a turning
-movement (approach leg -> exit leg) per object.
+bottom-centre point (mapped back to a reference frame if the camera moves)
+is saved to track_points.csv, then counting.py turns those points into line
+crossings by direction, a turning movement per object, the 15-min sheet and
+the turning-movement table.
 
-    python src/count_junction.py data/raw/pie-ix-sherbrooke.webm --zones data/zones_pie_ix.json
+    python src/count_junction.py data/raw/pie-ix-sherbrooke.webm --zones data/zones_pie_ix.json \
+        --device mps --stabilise --ref-time 20 --clock "2017-07-09 14:19:01" --stitch
 """
 import argparse
 import csv
-import json
 import subprocess
 from collections import Counter, defaultdict
-from datetime import datetime, timedelta
 from pathlib import Path
 
 import cv2
 import numpy as np
 from ultralytics import YOLO
 
-# COCO ids the stock YOLO26 weights use
-COCO_TO_CLASS = {0: "pedestrian", 1: "bicycle", 2: "car", 3: "motorbike", 5: "bus", 7: "truck"}
-CLASS_ORDER = ["car", "bus", "truck", "motorbike", "bicycle", "pedestrian"]
+from counting import COCO_TO_CLASS, CLASS_ORDER, count_all, load_zones, segments_cross, side_of_line
+
 COLOURS = {"car": (60, 180, 255), "bus": (40, 40, 230), "truck": (0, 140, 255),
            "motorbike": (200, 0, 200), "bicycle": (0, 200, 0), "pedestrian": (255, 200, 0)}
 
@@ -30,16 +29,16 @@ def parse_args():
     p = argparse.ArgumentParser()
     p.add_argument("video")
     p.add_argument("--zones", required=True, help="json with leg zones and count lines")
-    p.add_argument("--model", default="yolo26s.pt")
-    p.add_argument("--tracker", default="bytetrack.yaml", help="bytetrack.yaml or botsort.yaml")
+    p.add_argument("--model", default="weights/yolo26s.pt")
+    p.add_argument("--tracker", default="bytetrack.yaml", help="bytetrack.yaml, botsort.yaml or a yaml path")
     p.add_argument("--conf", type=float, default=0.25)
-    p.add_argument("--device", default=None, help="mps, cpu, 0 ... (ultralytics picks if left out)")
+    p.add_argument("--device", default=None, help="mps, cpu, 0 ... (ultralytics falls back to cpu on a Mac)")
     p.add_argument("--imgsz", type=int, default=1280)
-    p.add_argument("--start", type=float, default=0.0, help="seconds into the video")
-    p.add_argument("--end", type=float, default=None)
     p.add_argument("--clock", default=None, help="wall-clock time of frame 0, e.g. '2017-07-09 14:19:01'")
     p.add_argument("--bin-minutes", type=int, default=15)
     p.add_argument("--min-frames", type=int, default=5, help="drop tracks shorter than this")
+    p.add_argument("--stitch", action="store_true", help="join track fragments broken by occlusion")
+    p.add_argument("--infer-exit", action="store_true", help="extrapolate exits of tracks lost mid-junction")
     p.add_argument("--out", default="outputs")
     p.add_argument("--no-video", action="store_true")
     p.add_argument("--stabilise", action="store_true",
@@ -47,14 +46,6 @@ def parse_args():
     p.add_argument("--ref-time", type=float, default=0.0,
                    help="time (s) of the frame the zones were drawn on")
     return p.parse_args()
-
-
-def load_zones(path, width, height):
-    cfg = json.loads(Path(path).read_text())
-    scale = np.array([width, height], dtype=float)
-    legs = {name: (np.array(poly) * scale).astype(np.float32) for name, poly in cfg["legs"].items()}
-    lines = {name: (np.array(pts) * scale).astype(float) for name, pts in cfg.get("lines", {}).items()}
-    return cfg, legs, lines
 
 
 def video_fps(path):
@@ -80,23 +71,6 @@ def read_frame(path, index):
             break
     cap.release()
     return frame
-
-
-def in_polygon(point, poly):
-    return cv2.pointPolygonTest(poly, (float(point[0]), float(point[1])), False) >= 0
-
-
-def side_of_line(point, line):
-    (x1, y1), (x2, y2) = line
-    return np.sign((x2 - x1) * (point[1] - y1) - (y2 - y1) * (point[0] - x1))
-
-
-def segments_cross(p, q, line):
-    # strict crossing of the movement step p->q with the finite count line
-    a, b = line
-    d1, d2 = side_of_line(p, line), side_of_line(q, line)
-    d3, d4 = side_of_line(a, (p, q)), side_of_line(b, (p, q))
-    return d1 != d2 and d1 != 0 and d2 != 0 and d3 != d4
 
 
 def riders_to_drop(boxes, classes):
@@ -162,14 +136,6 @@ class CameraMotion:
         return cv2.perspectiveTransform(pts, np.linalg.inv(self.H)).reshape(-1, 2)
 
 
-def movement_type(entry, exit, leg_order):
-    # legs listed clockwise seen from above; right-hand traffic (Canada)
-    if entry not in leg_order or exit not in leg_order:
-        return "unknown"
-    step = (leg_order.index(exit) - leg_order.index(entry)) % len(leg_order)
-    return {0: "U", 1: "left", 2: "through", 3: "right"}.get(step, "unknown")
-
-
 def draw(frame, legs, lines, cam, live, counts_text):
     overlay = frame.copy()
     for name, poly in legs.items():
@@ -204,38 +170,25 @@ def main():
     width, height = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
     cap.release()
     cfg, legs, lines = load_zones(args.zones, width, height)
-    leg_order = cfg.get("leg_order", list(legs))
-    clock0 = datetime.fromisoformat(args.clock) if args.clock else None
 
     model = YOLO(args.model)
     writer = None
     if not args.no_video:
         writer = cv2.VideoWriter(str(out / "annotated.mp4"), cv2.VideoWriter_fourcc(*"mp4v"), fps, (width, height))
 
-    track_classes = defaultdict(Counter)
-    track_frames = defaultdict(int)
-    track_zones = defaultdict(list)       # legs visited, in order, no repeats
-    track_times = {}
-    last_point = {}
-    crossings = []
     cam = CameraMotion(read_frame(args.video, int(args.ref_time * fps))) if args.stabilise else None
+    track_classes = defaultdict(Counter)
+    last_point = {}
+    line_flips = defaultdict(int)   # only for the on-screen counter, the real count is in counting.py
     points = []
-    line_events = defaultdict(list)
 
-    start_frame = int(args.start * fps)
-    end_frame = int(args.end * fps) if args.end else None
     stream = model.track(args.video, stream=True, persist=True, tracker=args.tracker, conf=args.conf,
                          imgsz=args.imgsz, classes=list(COCO_TO_CLASS), device=args.device, verbose=False)
-
     for frame_no, result in enumerate(stream):
-        if frame_no < start_frame:
-            continue
-        if end_frame is not None and frame_no >= end_frame:
-            break
         t = frame_no / fps
         frame = result.orig_img
         if frame_no % 300 == 0:
-            print(f"  {t:5.1f} s done, {len(track_frames)} tracks so far", flush=True)
+            print(f"  {t:5.1f} s done, {len(track_classes)} tracks so far", flush=True)
         if cam:
             cam.update(frame)
 
@@ -251,115 +204,34 @@ def main():
             for k, (tid, c) in enumerate(zip(ids, cls_ids)):
                 if k in drop:
                     continue
-                cls = COCO_TO_CLASS[c]
-                track_classes[tid][cls] += 1
-                track_frames[tid] += 1
-                track_times.setdefault(tid, [t, t])[1] = t
+                track_classes[tid][COCO_TO_CLASS[c]] += 1
                 point = feet[k]
                 points.append((tid, frame_no, round(t, 3), c, round(float(point[0]), 1), round(float(point[1]), 1)))
-                for name, poly in legs.items():
-                    if in_polygon(point, poly) and (not track_zones[tid] or track_zones[tid][-1] != name):
-                        track_zones[tid].append(name)
                 if tid in last_point:
                     for lname, line in lines.items():
                         if segments_cross(last_point[tid], point, line):
-                            line_events[(tid, lname)].append((side_of_line(point, line), t, frame_no))
+                            line_flips[(tid, lname)] += 1
                 last_point[tid] = point
                 live.append((tid, track_classes[tid].most_common(1)[0][0], boxes[k]))
 
         if writer:
-            # odd number of flips = currently on the far side of the line = one net crossing
+            # odd number of flips = on the far side of the line = one net crossing
             seen = Counter(track_classes[tid].most_common(1)[0][0]
-                           for (tid, _), ev in line_events.items() if len(ev) % 2 == 1)
+                           for (tid, _), n in line_flips.items() if n % 2 == 1)
             text = [f"t = {t:5.1f} s   line crossings"] + [f"{k}: {seen[k]}" for k in CLASS_ORDER if seen[k]]
             writer.write(draw(frame, legs, lines, cam, live, text))
 
     if writer:
         writer.release()
 
-    # A box that jitters on top of a line flips side every few frames (the bus does this
-    # when it fills the frame). Count each track once per line: only if it ends up on the
-    # other side from where it first crossed, timed at its last crossing.
-    for (tid, lname), events in line_events.items():
-        first_side = -events[0][0]
-        side, t, frame_no = events[-1]
-        if side != first_side:
-            direction = cfg["line_directions"][lname]["positive" if side > 0 else "negative"]
-            crossings.append({"track_id": tid, "line": lname, "direction": direction,
-                              "time_s": round(t, 2), "frame": frame_no})
-    crossings.sort(key=lambda c: c["time_s"])
-
-    # class per track is the majority vote - YOLO flips between car and truck on pickups
-    final_class = {tid: cnt.most_common(1)[0][0] for tid, cnt in track_classes.items()}
-    keep = {tid for tid, n in track_frames.items() if n >= args.min_frames}
-
-    def stamp(seconds):
-        return (clock0 + timedelta(seconds=seconds)).isoformat(sep=" ") if clock0 else ""
-
-    with open(out / "crossings.csv", "w", newline="") as f:
-        w = csv.DictWriter(f, ["track_id", "class", "line", "direction", "time_s", "clock", "frame"])
-        w.writeheader()
-        for c in crossings:
-            if c["track_id"] in keep:
-                w.writerow({**c, "class": final_class[c["track_id"]], "clock": stamp(c["time_s"])})
-
-    movements = []
-    for tid in sorted(keep):
-        zones = track_zones[tid]
-        entry = zones[0] if zones else ""
-        exit = zones[-1] if len(zones) > 1 else ""
-        movements.append({"track_id": tid, "class": final_class[tid], "entry": entry, "exit": exit,
-                          "movement": movement_type(entry, exit, leg_order) if exit else "",
-                          "path": ">".join(zones), "t_first_s": round(track_times[tid][0], 2),
-                          "t_last_s": round(track_times[tid][1], 2), "frames": track_frames[tid]})
-    with open(out / "tracks.csv", "w", newline="") as f:
-        w = csv.DictWriter(f, list(movements[0]) if movements else ["track_id"])
-        w.writeheader()
-        w.writerows(movements)
-
-    # 15-minute bins, laid out like a manual count sheet: one row per bin and direction
-    bin_s = args.bin_minutes * 60
-    # align bins to the clock (14:15, 14:30...) like a count sheet, not to the start of the video
-    offset = (clock0.minute * 60 + clock0.second) % bin_s if clock0 else 0
-    sheet = defaultdict(Counter)
-    for c in crossings:
-        if c["track_id"] in keep:
-            b = int((c["time_s"] + offset) // bin_s)
-            sheet[(b, c["line"], c["direction"])][final_class[c["track_id"]]] += 1
-    with open(out / "counts_15min.csv", "w", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["bin_start", "line", "direction"] + CLASS_ORDER + ["total_vehicles"])
-        for (b, lname, direction), cnt in sorted(sheet.items()):
-            if clock0:
-                label = (clock0 - timedelta(seconds=offset) + timedelta(seconds=b * bin_s)).strftime("%H:%M")
-            else:
-                label = f"{b * args.bin_minutes} min"
-            vehicles = sum(cnt[k] for k in CLASS_ORDER if k != "pedestrian")
-            w.writerow([label, lname, direction] + [cnt[k] for k in CLASS_ORDER] + [vehicles])
-
-    # turning movement table: approach x (left, through, right, U) per class
-    tmc = defaultdict(Counter)
-    for m in movements:
-        if m["movement"] and m["class"] != "pedestrian":
-            tmc[(m["entry"], m["class"])][m["movement"]] += 1
-    with open(out / "turning_movements.csv", "w", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["approach", "class", "left", "through", "right", "U", "total"])
-        for leg in leg_order:
-            for cls in CLASS_ORDER:
-                cnt = tmc.get((leg, cls))
-                if cnt:
-                    row = [cnt[k] for k in ("left", "through", "right", "U")]
-                    w.writerow([leg, cls] + row + [sum(row)])
-
     with open(out / "track_points.csv", "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["track_id", "frame", "time_s", "coco_class", "x", "y"])
         w.writerows(points)
 
-    totals = Counter(final_class[c["track_id"]] for c in crossings if c["track_id"] in keep)
-    print("line crossings by class:", dict(totals))
-    print("tracks kept:", len(keep), "of", len(track_frames))
+    count_all(out / "track_points.csv", args.zones, out, clock=args.clock, bin_minutes=args.bin_minutes,
+              min_frames=args.min_frames, do_stitch=args.stitch, do_infer=args.infer_exit,
+              width=width, height=height)
     print("outputs in", out.resolve())
 
 

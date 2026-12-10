@@ -10,6 +10,7 @@ its last-seen time, the same rule I used when counting by hand.
 import argparse
 import csv
 from collections import Counter
+from pathlib import Path
 
 CLASSES = ["car", "bus", "truck", "motorbike", "bicycle", "pedestrian"]
 
@@ -18,6 +19,8 @@ p.add_argument("--tracks", default="outputs/tracks.csv")
 p.add_argument("--manual", default="data/validation/manual_count.csv")
 p.add_argument("--start", type=float, required=True)
 p.add_argument("--end", type=float, required=True)
+p.add_argument("--manual-lines", default="data/validation/manual_lines.csv")
+p.add_argument("--crossings", default=None, help="crossings.csv, defaults to next to --tracks")
 p.add_argument("--out", default="outputs/validation.csv")
 args = p.parse_args()
 
@@ -78,6 +81,19 @@ rows.append(["movement", "sum_abs_error", m_all, t_all, abs_err, f"{100 * abs_er
 print(f"\npedestrian track IDs last seen in the window: {len(peds)} "
       f"({sum(1 for r in peds if r['exit'])} of them with an entry and exit leg)")
 rows.append(["pedestrian", "track_ids_in_window", "", len(peds), "", ""])
+
+# count lines - these feed the 15-min sheet, so they get their own check
+crossings_path = args.crossings or str(Path(args.tracks).with_name("crossings.csv"))
+if Path(args.manual_lines).exists() and Path(crossings_path).exists():
+    tool_lines = Counter((r["line"], r["direction"], light(r["class"])) for r in csv.DictReader(open(crossings_path))
+                         if args.start <= float(r["time_s"]) < args.end)
+    print("\ncount lines (car and truck together)")
+    for r in csv.DictReader(open(args.manual_lines)):
+        m = int(r["count"])
+        t = tool_lines[(r["line"], r["direction"], r["class"])]
+        pct = f"{100 * (t - m) / m:.0f}" if m else "n/a"
+        print(f"  {r['line']:<16} {r['direction']:<22} {r['class']:<6}{m:>5}{t:>5}{t - m:>+5}{pct:>6}")
+        rows.append(["line", f"{r['line']} {r['direction']} {r['class']}", m, t, t - m, pct])
 
 with open(args.out, "w", newline="") as f:
     w = csv.writer(f)

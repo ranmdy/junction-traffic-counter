@@ -32,3 +32,17 @@ I checked each count line by plugging a test point into the same cross-product s
 
 2026-12-10 — sidewalk count line sat on top of people waiting for the bus
 I'd drawn the first `left_sidewalk` line straight through the bus-stop corner, where a group of people stand around for 20 s. Their foot points wander back and forth over it. The net-crossing rule stops them being counted over and over, but the line still wasn't measuring anyone actually walking. FIXED: moved it down to y≈700 px, below where people stand.
+
+2026-12-10 — far-side right turns mostly missing from the turning table (ByteTrack)
+First validation against my hand count for 20-60.6 s: the tool got 13 completed movements against my 27. It found 4 of the 15 W->S right turns. The count lines did much better: 14 cars into the junction across the Sherbrooke west line against my 17 (the U-turn nets to zero), and 10 out across the Pie-IX north line against my 10. So it isn't detection that fails, it's tracking. Between 35 and 48 s the right-turners run along the far side of the junction while the S->N platoon passes in front of them, and ByteTrack drops each car and starts a new ID when it reappears, sometimes three or four times. I ended up with about 19 W-entry fragments for roughly 10 real cars, and almost none of them survive to the S zone. Once the near side is empty (after 51 s) the same movement is tracked fine: 4 of 4.
+What I tried:
+- stitching fragments in counting.py (end of one track predicts the start of the next within 2 s, same class group): completed movements 13 -> 18, W->S 4 -> 6, and it also stitched the cyclist back together (4 IDs -> 1)
+- extrapolating the exit for tracks lost mid-junction (`--infer-exit`): W->S 6 -> 7. Only one more, because most fragments die too far from the S leg. I kept it as an option, off by default, since inferring exits for every W fragment would overcount.
+- BoT-SORT with ReID and a 90-frame buffer: see the next entry.
+I decided NOT to keep stretching the S zone towards the dropped tracks. The zones came from the first trajectory plot, before I hand counted, and fitting them to the hand count would make the validation meaningless. OPEN: this is the main failure case and it's written up in the README.
+
+2026-12-10 — my own hand count was wrong on one line
+The tool kept reporting a westbound crossing out over the Sherbrooke line at 25.8 s, which my sheet said should be zero. It was the red car doing the U-turn. I'd written "nets to zero" because it goes in and back out, but it crossed inbound before 20 s, which is outside the validation window. Inside the window it only crosses once, going out. The tool was right and my sheet was wrong. FIXED manual_lines.csv. Worth remembering that the hand count is a measurement too, not gospel.
+
+2026-12-10 — articulated bus entering at the frame edge never crosses the count line
+The second articulated bus (W->S at ~52-58 s) gets tracked and classed as a bus, but it never shows up as a crossing of the Sherbrooke west line. Its box first appears clipped by the right edge of the frame, and an 18 m bus box is so long that the bottom-centre point starts out already past x=1640. So it never crosses. Same risk for any long vehicle entering near a line drawn close to the frame edge. OPEN: easy fixes would be a line further from the edge, or the leading edge of the box instead of the centre for vehicles. I haven't changed it because the line is part of what I'm validating.
