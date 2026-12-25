@@ -10,7 +10,7 @@ I wanted to see how close an off-the-shelf detector and tracker get to a manual 
 
 The footage is "Intersection Pie-IX-Sherbrooke.webm" from Wikimedia Commons, by User:Thomas1313, licensed CC BY-SA 4.0 (https://commons.wikimedia.org/wiki/File:Intersection_Pie-IX-Sherbrooke.webm). It's 60.6 s of 1080p at 29.97 fps, shot on 9 July 2017 around 14:19 (from the file metadata) at boulevard Pie-IX and rue Sherbrooke in Montreal. It's in the repo at `data/raw/`, and any derived video or stills keep the same CC BY-SA 4.0 licence and credit.
 
-It isn't ideal count footage, and I picked it partly because of that. The camera is handheld at street level on one corner, not on a mast. It pans about 450 px in the first 15 s, and the far side of the junction is regularly hidden behind near-side traffic. If I can get sensible numbers out of this, a fixed camera on a pole should be easier.
+It isn't ideal count footage. It's what I could find under an open licence, and it makes a harder test than a mast camera would. The camera is handheld at street level on one corner, not on a mast. It pans about 450 px in the first 15 s, and the far side of the junction is regularly hidden behind near-side traffic. If I can get sensible numbers out of this, a fixed camera on a pole should be easier.
 
 As a sanity check on how busy the junction is, I also pulled the City of Montreal's own turning-movement count for Pie-IX / Sherbrooke (21 Feb 2017, 15-min bins) from their open data portal, "Comptages des véhicules, cyclistes et piétons aux intersections munies de feux de circulation", CC BY 4.0, https://donnees.montreal.ca/dataset/comptage-vehicules-pietons. That extract is in `data/montreal_count_pie-ix_sherbrooke_2017-02-21.csv`. It's a different day and season, so it's context, not ground truth for the clip. Full source notes are in `data/SOURCE.md`.
 
@@ -63,7 +63,8 @@ That writes to `outputs/`:
 To recount with different zones or settings without re-running detection:
 
 ```
-.venv/bin/python src/counting.py outputs/track_points.csv --zones data/zones_pie_ix.json --stitch --out outputs
+.venv/bin/python src/counting.py outputs/track_points.csv --zones data/zones_pie_ix.json \
+    --clock "2017-07-09 14:19:01" --stitch --out outputs
 .venv/bin/python src/validate.py --tracks outputs/tracks.csv --start 20 --end 61
 ```
 
@@ -179,9 +180,28 @@ src/counting.py           points + zones -> crossings, movements, 15-min sheet, 
 src/validate.py           tool vs hand count
 src/plot_tracks.py        draws tracks and zones on the reference frame
 src/trackers/             the BoT-SORT config I tried
+data/montreal_count_*.csv the city's count for this junction (context only, see Data)
+data/zones_empty.json     no zones, used for the first trajectory plot
+weights/                  YOLO weights, downloaded on first run, not in git
 outputs/                  results of the final run, plus exp_* folders for the other set-ups
+                          (those were recounted without --clock, so their sheets say "0 min"
+                          instead of 14:15; the counts are the same)
 notes/errors.md           everything that broke along the way
 ```
+
+## Status and next steps
+
+Finished: the video-to-counts script, the 15-minute count sheet and turning-movement table, the stabilisation for a handheld camera, and a hand-counted validation of 41 s of the clip with the error per class and per movement. Everything in `outputs/` comes from one command, and rerunning it gives the same tracks.
+
+Open: cars are undercounted by 38% in the turning movements (all classes together, 33%), almost all of it far-side right turns that are hidden behind near-side traffic and lose their tracks. Count lines on the same clip are much closer (33 of 35). Pedestrians aren't validated. The one wrong stitching join (S -> S, track 989) is still in the results. All of this is in `notes/errors.md` with what I tried.
+
+What I think would help, in the order I'd try it:
+
+- Footage from a fixed camera up on a mast or a building. Most of the loss is a street-level camera looking across a platoon, so a higher view should do more than any tracker setting.
+- A longer clip, an hour or more, so there are real 15-minute bins to compare with a manual count. 41 s only tests the pipeline, not the counts you'd put on a count sheet.
+- Draw the zones on one stretch of footage and validate on another, so the zones aren't fitted to the same traffic they're tested on.
+- A stricter stitching rule (heading check, smaller radius) and a proper check of every join, not just the ones that finish a movement.
+- A hand count of pedestrians, and a crossing line placed away from where people queue.
 
 ## Licence
 

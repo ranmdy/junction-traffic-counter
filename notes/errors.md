@@ -58,3 +58,11 @@ In the final run, track 989 (stitched from 989, 1126 and 1271) comes out as an S
 
 2026-12-10 — the yolo26m and final runs overlapped on the GPU
 I started the final annotated run while the yolo26m experiment was still going. Both finished fine, but the final run took 526 s of wall time, which isn't a fair number for the README. FIXED: reran the final command on its own just for the timing.
+
+2026-12-25 — README recount command gave the wrong bins
+Final read-through. The recount command in the README had no --clock, so anyone running it got bins labelled "0 min" instead of 14:15, which doesn't match the count sheet the README describes. Same for the exp_* recounts I committed, which were made without --clock. FIXED in the README (command now has --clock), and the Files section says the exp_* sheets use "0 min". I didn't regenerate those folders, since only the bin label differs.
+Also fixed: the README said I picked the clip partly because it's hard, which isn't true, it's the open-licence footage I could find. A comment in counting.py still said a YOLO pass takes 13 minutes, it's about 6.
+Checked and fine: the video download URL (82 MB, 200), the Commons page, the Ultralytics docs links, the three arXiv IDs against their titles and authors, the 15-per-movement and 33-of-35 line numbers against validation.csv, the weights auto-download into weights/. The FHWA page returned a 500 to curl and the Montreal portal a 403 until I sent a browser user agent, so I only know the FHWA URL from a search result listing, not from fetching it.
+
+2026-12-25 — closing out this round
+Finished: script, outputs, hand-count validation, README, limitations. Open: far-side right turns hidden behind near-side traffic (cars -38%, all classes -33% in the movements), the wrong S->S stitch (track 989), pedestrians not validated, bus clipped by the frame edge, compass names inferred and at odds with the city's count, zones drawn on the same clip they're tested on. Next, in order: fixed-mast footage, a longer clip, zones drawn on one clip and tested on another, a stricter stitching rule. The README has a Status and next steps section with the same list.

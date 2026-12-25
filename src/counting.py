@@ -2,9 +2,10 @@
 
 Works off track_points.csv (written by count_junction.py), so I can change
 zones, lines or the stitching and recount in a second instead of re-running
-YOLO for 13 minutes.
+YOLO for about 6 minutes.
 
-    python src/counting.py outputs/track_points.csv --zones data/zones_pie_ix.json --stitch --out outputs
+    python src/counting.py outputs/track_points.csv --zones data/zones_pie_ix.json \
+        --clock "2017-07-09 14:19:01" --stitch --out outputs
 """
 import argparse
 import csv
